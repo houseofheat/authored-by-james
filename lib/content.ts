@@ -27,6 +27,8 @@ export type CaseStudy = {
 };
 
 export type Settings = {
+  fullName?: string;
+  headline?: string;
   portrait?: SanityImage;
   videoUrl?: string;
   availability?: string;
@@ -51,6 +53,19 @@ const sampleWork: CaseStudy[] = [
 ];
 
 const sampleSettings: Settings = { availability: "Now taking new clients", clientLogos: [] };
+
+export type LinkedInPost = { url: string; postedAt: string; text: string; image?: SanityImage };
+
+const sampleLinkedIn: LinkedInPost[] = [
+  { url: "https://www.linkedin.com/", postedAt: "2026-12-10", text: "[Sample LinkedIn post — add real ones in Sanity under “LinkedIn posts”.]\n\nA strong first line that earns the click.\n\nTwo or three short lines that sound exactly like James, ending on a clear point of view." },
+  { url: "https://www.linkedin.com/", postedAt: "2026-12-03", text: "[Sample LinkedIn post.]\n\nMost people don’t have a writing problem. They have a deciding problem." },
+  { url: "https://www.linkedin.com/", postedAt: "2026-11-26", text: "[Sample LinkedIn post.]\n\nThe best ghostwriting is invisible. Here’s what that actually takes." },
+];
+
+export async function getLinkedInPosts(limit = 3): Promise<LinkedInPost[]> {
+  if (!sanityEnabled) return sampleLinkedIn.slice(0, limit);
+  return (await sanityFetch<LinkedInPost[]>(`*[_type=="linkedinPost" && hidden != true && defined(url)] | order(postedAt desc)[0...$limit]{url, postedAt, text, image}`, { limit })) ?? [];
+}
 
 /* ── Queries ── */
 const postFields = `title, "slug": slug.current, publishedAt, excerpt, cover,
@@ -86,7 +101,7 @@ export async function getCaseStudy(slug: string): Promise<CaseStudy | null> {
 
 export async function getSettings(): Promise<Settings> {
   if (!sanityEnabled) return sampleSettings;
-  return (await sanityFetch<Settings>(`*[_type=="siteSettings"][0]{portrait, availability, clientLogos, "videoUrl": coalesce(portraitVideo.asset->url, portraitVideoUrl)}`)) ?? {};
+  return (await sanityFetch<Settings>(`*[_type=="siteSettings"][0]{fullName, headline, portrait, availability, clientLogos, "videoUrl": coalesce(portraitVideo.asset->url, portraitVideoUrl)}`)) ?? {};
 }
 
 export const formatDate = (iso: string) =>

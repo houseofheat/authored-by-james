@@ -5,6 +5,8 @@ export const siteSettings = defineType({
   title: "Site settings",
   type: "document",
   fields: [
+    defineField({ name: "fullName", title: "James’s full name", type: "string", description: "Shown on the LinkedIn post cards." }),
+    defineField({ name: "headline", title: "LinkedIn headline", type: "string", description: "e.g. “Ghostwriter for founders & leadership teams”. Shown under his name on the post cards." }),
     defineField({
       name: "portrait",
       title: "Portrait of James (home page)",

@@ -22,6 +22,7 @@ export default defineConfig({
             S.divider(),
             S.documentTypeListItem("post").title("Journal posts"),
             S.documentTypeListItem("caseStudy").title("Past work"),
+            S.documentTypeListItem("linkedinPost").title("LinkedIn posts"),
           ]),
     }),
   ],

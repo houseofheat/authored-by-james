@@ -4,7 +4,7 @@ export const site = {
   description:
     "LinkedIn ghostwriting, articles and executive content that sound like you on your best day — for founders, leaders and the companies behind them.",
   bookingUrl: process.env.NEXT_PUBLIC_BOOKING_URL || "/contact",
-  linkedinUrl: process.env.NEXT_PUBLIC_LINKEDIN_URL || "",
+  linkedinUrl: process.env.NEXT_PUBLIC_LINKEDIN_URL || "https://www.linkedin.com/in/james-martin-938b2314/",
   substackUrl: (process.env.NEXT_PUBLIC_SUBSTACK_URL || "").replace(/\/$/, ""),
 };
 

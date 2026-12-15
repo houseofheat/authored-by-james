@@ -2,17 +2,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { BriefForm } from "@/components/BriefForm";
 import { PostRow, WorkCard } from "@/components/Cards";
+import { LinkedInSection } from "@/components/LinkedInSection";
 import { Newsletter } from "@/components/Newsletter";
 import { Portrait } from "@/components/Portrait";
 import { TeardownForm } from "@/components/TeardownForm";
-import { getPosts, getSettings, getWork } from "@/lib/content";
+import { getLinkedInPosts, getPosts, getSettings, getWork } from "@/lib/content";
 import { sanityEnabled } from "@/sanity/env";
 import { urlFor } from "@/sanity/image";
 
 export const revalidate = 3600;
 
 export default async function Home() {
-  const [settings, work, posts] = await Promise.all([getSettings(), getWork({ featuredOnly: true, limit: 3 }), getPosts(3)]);
+  const [settings, work, posts, liPosts] = await Promise.all([getSettings(), getWork({ featuredOnly: true, limit: 3 }), getPosts(3), getLinkedInPosts(3)]);
   const logos = (settings.clientLogos || []).map((l) => ({ alt: l.alt, src: urlFor(l)?.height(80).url() })).filter((l) => l.src);
 
   return (
@@ -49,6 +50,8 @@ export default async function Home() {
           </div>
         </section>
       )}
+
+      <LinkedInSection posts={liPosts} settings={settings} />
 
       <section id="how" className="section container">
         <h2 className="h2">Two ways to work together</h2>
