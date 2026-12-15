@@ -6,6 +6,25 @@ import { LinkedInIcon } from "./LinkedInIcon";
 
 const MAX = 320;
 
+/** Turn any LinkedIn post link into its official embed URL, e.g. …-share-749…-nUmE → urn:li:share:749… */
+export function linkedInEmbedUrl(url: string) {
+  const m = url.match(/urn:li:(share|ugcPost|activity):(\d{10,})/i) || url.match(/[-_/](share|ugcPost|activity)[-:](\d{10,})/i);
+  if (!m) return null;
+  const kind = m[1].toLowerCase() === "ugcpost" ? "ugcPost" : m[1].toLowerCase();
+  return `https://www.linkedin.com/embed/feed/update/urn:li:${kind}:${m[2]}`;
+}
+
+function EmbedCard({ p }: { p: LinkedInPost }) {
+  const src = linkedInEmbedUrl(p.url);
+  if (!src) return null;
+  return (
+    <div className="li-card li-embed">
+      <iframe src={src} title="LinkedIn post by James" loading="lazy" allowFullScreen />
+      <a href={p.url} target="_blank" rel="noopener noreferrer" className="li-foot">View on LinkedIn ↗</a>
+    </div>
+  );
+}
+
 function excerpt(text: string) {
   const t = text.trim();
   if (t.length <= MAX) return { body: t, more: false };
@@ -14,6 +33,7 @@ function excerpt(text: string) {
 }
 
 function PostCard({ p, name, headline, avatar }: { p: LinkedInPost; name: string; headline?: string; avatar?: string | null }) {
+  if (!p.text?.trim()) return <EmbedCard p={p} />;
   const { body, more } = excerpt(p.text);
   const img = urlFor(p.image)?.width(800).height(450).fit("crop").url();
   return (

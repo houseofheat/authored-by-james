@@ -54,7 +54,7 @@ const sampleWork: CaseStudy[] = [
 
 const sampleSettings: Settings = { availability: "Now taking new clients", clientLogos: [] };
 
-export type LinkedInPost = { url: string; postedAt: string; text: string; image?: SanityImage };
+export type LinkedInPost = { url: string; postedAt: string; text?: string; image?: SanityImage };
 
 const sampleLinkedIn: LinkedInPost[] = [
   { url: "https://www.linkedin.com/", postedAt: "2026-12-10", text: "[Sample LinkedIn post — add real ones in Sanity under “LinkedIn posts”.]\n\nA strong first line that earns the click.\n\nTwo or three short lines that sound exactly like James, ending on a clear point of view." },

@@ -16,15 +16,16 @@ export const linkedinPost = defineType({
     defineField({ name: "postedAt", title: "Posted on", type: "date", initialValue: () => new Date().toISOString().slice(0, 10), validation: (r) => r.required() }),
     defineField({
       name: "text",
-      title: "Post text",
+      title: "Post text (optional)",
       type: "text",
       rows: 8,
-      description: "Paste the post (or its opening lines). Line breaks are kept; long posts are trimmed with “…see more”.",
-      validation: (r) => r.required().max(3000),
+      description:
+        "Leave empty and the site shows LinkedIn’s own embed of the post automatically. Paste the text here instead for a card in the site’s own style (line breaks kept, long posts trimmed).",
+      validation: (r) => r.max(3000),
     }),
-    defineField({ name: "image", title: "Image (optional)", type: "image", options: { hotspot: true }, fields: [defineField({ name: "alt", type: "string", title: "Alt text" })] }),
+    defineField({ name: "image", title: "Image (optional, styled card only)", type: "image", options: { hotspot: true }, fields: [defineField({ name: "alt", type: "string", title: "Alt text" })] }),
     defineField({ name: "hidden", title: "Hide from the site", type: "boolean", initialValue: false }),
   ],
   orderings: [{ title: "Newest", name: "newest", by: [{ field: "postedAt", direction: "desc" }] }],
-  preview: { select: { title: "text", subtitle: "postedAt", media: "image" } },
+  preview: { select: { text: "text", url: "url", postedAt: "postedAt", media: "image" }, prepare: ({ text, url, postedAt, media }) => ({ title: text || (url ? decodeURIComponent(url.replace(/^.*\/posts\/[^_]+_/, "").replace(/-(share|activity|ugcpost)-.*$/i, "").replace(/-/g, " ")) : "LinkedIn post"), subtitle: postedAt, media }) },
 });
