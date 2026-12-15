@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { formatDate, type LinkedInPost, type Settings } from "@/lib/content";
+import type { LinkedInPost, Settings } from "@/lib/content";
 import { site } from "@/lib/site";
 import { urlFor } from "@/sanity/image";
 import { LinkedInIcon } from "./LinkedInIcon";
@@ -17,13 +17,12 @@ function PostCard({ p, name, headline, avatar }: { p: LinkedInPost; name: string
   const { body, more } = excerpt(p.text);
   const img = urlFor(p.image)?.width(800).height(450).fit("crop").url();
   return (
-    <a href={p.url} target="_blank" rel="noopener noreferrer" className="li-card" aria-label={`Read James’s LinkedIn post from ${formatDate(p.postedAt)} on LinkedIn`}>
+    <a href={p.url} target="_blank" rel="noopener noreferrer" className="li-card" aria-label="Read this post on LinkedIn">
       <div className="li-head">
         {avatar ? <Image src={avatar} alt="" width={48} height={48} className="li-avatar" /> : <span className="li-avatar mono" aria-hidden="true">J</span>}
         <div className="li-who">
           <strong>{name}</strong>
           {headline && <span>{headline}</span>}
-          <span>{formatDate(p.postedAt)}</span>
         </div>
         <span className="li-mark"><LinkedInIcon size={18} /></span>
       </div>
@@ -49,7 +48,7 @@ export function LinkedInSection({ posts, settings }: { posts: LinkedInPost[]; se
     <section className="section container" aria-labelledby="li-h">
       <div className="section-head">
         <h2 id="li-h" className="h2">
-          Latest on <span className="accent">LinkedIn</span>
+          Trending on <span className="accent">LinkedIn</span>
         </h2>
         {site.linkedinUrl && (
           <a href={site.linkedinUrl} target="_blank" rel="noopener noreferrer" className="link-arrow">

@@ -4,7 +4,7 @@ export const linkedinPost = defineType({
   name: "linkedinPost",
   title: "LinkedIn post",
   type: "document",
-  description: "Posts shown in the “Latest on LinkedIn” section. The newest three appear on the home page.",
+  description: "Posts shown in the “Trending on LinkedIn” section. The three most recent by “Posted on” appear on the home page; dates aren’t shown on the site.",
   fields: [
     defineField({
       name: "url",
