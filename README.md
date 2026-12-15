@@ -26,7 +26,7 @@ Until a Sanity project ID is set, the site shows built-in sample content (in [sq
 
 ## How leads work
 
-Every form submission is **saved as a row in the lead sheet first**, then emailed to James. If either step works, the visitor sees success. If both fail, they're asked to try again.
+Every form submission is **saved as a row in the lead sheet first**, then emailed to James and (if `SLACK_WEBHOOK_URL` is set) posted to Slack. If either step works, the visitor sees success. If both fail, they're asked to try again.
 
 | Form | Where | What happens |
 | --- | --- | --- |

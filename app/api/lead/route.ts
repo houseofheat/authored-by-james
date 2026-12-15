@@ -77,6 +77,28 @@ function confirmationEmail(lead: Lead) {
   return null;
 }
 
+
+/** Optional Slack alert via an incoming webhook (SLACK_WEBHOOK_URL). Best-effort: never blocks the lead. */
+async function notifySlack(lead: Lead) {
+  const hook = process.env.SLACK_WEBHOOK_URL;
+  if (!hook) return false;
+  const n = notifyEmail(lead);
+  const icon = lead.type === "brief" ? ":memo:" : lead.type === "teardown" ? ":mag:" : ":email:";
+  const body = n.text.split("\n").map((l) => { const i = l.indexOf(": "); return i > 0 ? `*${l.slice(0, i)}:* ${l.slice(i + 2)}` : l; }).join("\n");
+  try {
+    const res = await fetch(hook, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: `${icon} *${n.subject}*\n${body}`, unfurl_links: false }),
+    });
+    if (!res.ok) console.error("[lead] slack failed", res.status);
+    return res.ok;
+  } catch (err) {
+    console.error("[lead] slack failed", err);
+    return false;
+  }
+}
+
 export async function POST(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   if (limited(ip)) return NextResponse.json({ ok: false, error: "Too many requests — please try again in a few minutes." }, { status: 429 });
@@ -129,6 +151,8 @@ export async function POST(req: NextRequest) {
     console.error("[lead] sheet append failed", err);
   }
 
+  const slacked = await notifySlack(lead);
+
   let emailed = false;
   const key = process.env.RESEND_API_KEY;
   const to = process.env.LEAD_NOTIFY_EMAIL;
@@ -147,10 +171,10 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  const configured = leadStoreEnabled || Boolean(key && to && from);
-  if (configured && !stored && !emailed) {
+  const configured = leadStoreEnabled || Boolean(key && to && from) || Boolean(process.env.SLACK_WEBHOOK_URL);
+  if (configured && !stored && !emailed && !slacked) {
     return NextResponse.json({ ok: false, error: "Couldn’t send just now — please try again in a moment." }, { status: 502 });
   }
   if (!configured) console.warn("[lead] no sheet or email configured — lead logged only", { type: lead.type, email: lead.email });
-  return NextResponse.json({ ok: true, stored, emailed });
+  return NextResponse.json({ ok: true, stored, emailed, slacked });
 }
