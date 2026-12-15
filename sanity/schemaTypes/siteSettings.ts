@@ -12,6 +12,20 @@ export const siteSettings = defineType({
       options: { hotspot: true },
       description: "Portrait orientation works best. The signature is laid over the bottom of the photo, so a darker or plainer lower third reads best.",
     }),
+    defineField({
+      name: "portraitVideo",
+      title: "Portrait video (optional)",
+      type: "file",
+      options: { accept: "video/mp4,video/webm" },
+      description:
+        "Plays instead of the photo: silent, looping, no controls. Keep it short (5–15 s), MP4, ideally under 8 MB. The photo above is shown while it loads and to visitors who prefer reduced motion.",
+    }),
+    defineField({
+      name: "portraitVideoUrl",
+      title: "…or portrait video URL",
+      type: "url",
+      description: "Use instead of uploading, for an MP4 hosted elsewhere (e.g. Vercel Blob, Cloudinary, Mux). Must link straight to the .mp4 file.",
+    }),
     defineField({ name: "availability", title: "Availability note", type: "string", description: "Shown on the portrait, e.g. “Now taking 2 new retainers for Q1”. Leave empty to hide." }),
     defineField({
       name: "clientLogos",

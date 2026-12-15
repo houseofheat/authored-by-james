@@ -28,6 +28,7 @@ export type CaseStudy = {
 
 export type Settings = {
   portrait?: SanityImage;
+  videoUrl?: string;
   availability?: string;
   clientLogos?: { asset?: { _ref: string }; alt: string }[];
 };
@@ -85,7 +86,7 @@ export async function getCaseStudy(slug: string): Promise<CaseStudy | null> {
 
 export async function getSettings(): Promise<Settings> {
   if (!sanityEnabled) return sampleSettings;
-  return (await sanityFetch<Settings>(`*[_type=="siteSettings"][0]{portrait, availability, clientLogos}`)) ?? {};
+  return (await sanityFetch<Settings>(`*[_type=="siteSettings"][0]{portrait, availability, clientLogos, "videoUrl": coalesce(portraitVideo.asset->url, portraitVideoUrl)}`)) ?? {};
 }
 
 export const formatDate = (iso: string) =>

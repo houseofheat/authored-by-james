@@ -18,7 +18,7 @@ Next.js 16 site for **Authored by James**: home page, past work, journal and con
    - Put the sheet ID, the service account email and the key's `private_key` into the env vars below.
    - The header row is written automatically on the first lead. The Status column starts as "New" so James can track follow-ups.
 6. **Environment variables** — Vercel → Settings → Environment Variables. Copy them from `.env.example`. You need at least: `NEXT_PUBLIC_SANITY_PROJECT_ID`, `LEADS_SHEET_ID`, `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY`, `RESEND_API_KEY`, `LEAD_NOTIFY_EMAIL`, `LEAD_FROM_EMAIL`, `SANITY_REVALIDATE_SECRET`, `NEXT_PUBLIC_SUBSTACK_URL`, `NEXT_PUBLIC_LINKEDIN_URL` and `NEXT_PUBLIC_BOOKING_URL`. Then redeploy.
-7. **Content** — Go to `https://authoredbyjames.com/studio` and fill in Site settings (portrait, availability note, client logos), then add past work and journal posts.
+7. **Content** — Go to `https://authoredbyjames.com/studio` and fill in Site settings (portrait photo or optional looping video, availability note, client logos), then add past work and journal posts.
 8. **Analytics** — Vercel → Analytics → Enable. Form conversions appear under Events: `lead_teardown`, `lead_brief`, `lead_newsletter`, `newsletter_substack` and `cta_*`.
 9. **Privacy page** — `/privacy` is a draft. Add James's contact details and the legal entity, and have it reviewed.
 
