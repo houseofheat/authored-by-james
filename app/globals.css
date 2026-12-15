@@ -158,6 +158,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (min-width: 768px) { .ways { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } }
 .way { display: block; text-decoration: none; color: var(--ink); border: 1px solid var(--line); border-radius: 20px; padding: 24px; background: linear-gradient(160deg, #fff, #f2f3f5); transition: transform 0.25s, box-shadow 0.25s; }
 .way:hover { color: var(--ink); transform: translateY(-2px); box-shadow: 0 24px 40px -28px rgba(22, 24, 29, 0.35); }
+/* Light matte-metal card: same slow sheen as the portrait frame, lighter so the text stays readable */
+.way.metal-soft { background: linear-gradient(115deg, #e3e6e9 0%, #f7f8f9 18%, #d3d7dc 34%, #fbfbfc 50%, #d9dde1 66%, #f1f2f4 82%, #e3e6e9 100%); background-size: 300% 300%; animation: sheen 24s ease-in-out infinite alternate; border-color: #d9dce0; }
+.way.metal-soft .eyebrow { color: #4f545c; }
 .way.dark { background: var(--navy); border-color: var(--navy); color: #fff; }
 .way.dark:hover { color: #fff; }
 .way .eyebrow { font-size: 12px; letter-spacing: 0.2em; }
@@ -300,6 +303,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .metal { animation: none; }
+  .metal, .way.metal-soft { animation: none; }
   .float-cta, .card, .way { transition: none; }
 }

@@ -53,7 +53,7 @@ export default async function Home() {
       <section id="how" className="section container">
         <h2 className="h2">Two ways to work together</h2>
         <div className="ways">
-          <Link href="/contact?for=individual" className="way">
+          <Link href="/contact?for=individual" className="way metal-soft">
             <p className="eyebrow">For individuals</p>
             <h3>Founders, execs &amp; operators</h3>
             <p>Weekly posts in your voice, a profile rewrite, and a content plan built around what you actually want to be known for.</p>
