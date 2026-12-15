@@ -4,8 +4,6 @@ import { site } from "@/lib/site";
 import { urlFor } from "@/sanity/image";
 import { LinkedInIcon } from "./LinkedInIcon";
 
-const MAX = 320;
-
 /** Turn any LinkedIn post link into its official embed URL, e.g. …-share-749…-nUmE → urn:li:share:749… */
 export function linkedInEmbedUrl(url: string) {
   const m = url.match(/urn:li:(share|ugcPost|activity):(\d{10,})/i) || url.match(/[-_/](share|ugcPost|activity)[-:](\d{10,})/i);
@@ -18,23 +16,20 @@ function EmbedCard({ p }: { p: LinkedInPost }) {
   const src = linkedInEmbedUrl(p.url);
   if (!src) return null;
   return (
-    <div className="li-card li-embed">
-      <iframe src={src} title="LinkedIn post by James" loading="lazy" allowFullScreen />
-      <a href={p.url} target="_blank" rel="noopener noreferrer" className="li-foot">View on LinkedIn ↗</a>
-    </div>
+    <a href={p.url} target="_blank" rel="noopener noreferrer" className="li-card li-embed" aria-label="Read this post on LinkedIn">
+      <span className="li-embed-clip">
+        <iframe src={src} title="LinkedIn post by James" loading="lazy" scrolling="no" tabIndex={-1} aria-hidden="true" />
+        <span className="li-embed-fade" />
+      </span>
+      <span className="li-foot">Read the full post on LinkedIn ↗</span>
+    </a>
   );
-}
-
-function excerpt(text: string) {
-  const t = text.trim();
-  if (t.length <= MAX) return { body: t, more: false };
-  const cut = t.slice(0, MAX);
-  return { body: cut.slice(0, Math.max(cut.lastIndexOf(" "), MAX - 40)).trimEnd() + "…", more: true };
 }
 
 function PostCard({ p, name, headline, avatar }: { p: LinkedInPost; name: string; headline?: string; avatar?: string | null }) {
   if (!p.text?.trim()) return <EmbedCard p={p} />;
-  const { body, more } = excerpt(p.text);
+  const text = p.text.trim();
+  const more = text.length > 260 || text.split("\n").length > 5;
   const img = urlFor(p.image)?.width(800).height(450).fit("crop").url();
   return (
     <a href={p.url} target="_blank" rel="noopener noreferrer" className="li-card" aria-label="Read this post on LinkedIn">
@@ -46,10 +41,8 @@ function PostCard({ p, name, headline, avatar }: { p: LinkedInPost; name: string
         </div>
         <span className="li-mark"><LinkedInIcon size={18} /></span>
       </div>
-      <p className="li-text">
-        {body}
-        {more && <span className="li-more"> see more</span>}
-      </p>
+      <p className="li-text">{text}</p>
+      {more && <span className="li-more">…see more</span>}
       {img && (
         <div className="li-img">
           <Image src={img} alt={p.image?.alt || ""} fill sizes="(min-width: 768px) 380px, 300px" />

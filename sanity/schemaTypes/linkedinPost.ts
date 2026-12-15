@@ -20,10 +20,10 @@ export const linkedinPost = defineType({
       type: "text",
       rows: 8,
       description:
-        "Leave empty and the site shows LinkedIn’s own embed of the post automatically. Paste the text here instead for a card in the site’s own style (line breaks kept, long posts trimmed).",
+        "Leave empty for LinkedIn’s own embed (post header + first few lines, no image). Paste the text to get the site-styled card instead: first 5 lines, then the image below.",
       validation: (r) => r.max(3000),
     }),
-    defineField({ name: "image", title: "Image (optional, styled card only)", type: "image", options: { hotspot: true }, fields: [defineField({ name: "alt", type: "string", title: "Alt text" })] }),
+    defineField({ name: "image", title: "Post image (styled card only)", type: "image", options: { hotspot: true }, description: "Save the image from the LinkedIn post and upload it here. Shown under the first 5 lines.", fields: [defineField({ name: "alt", type: "string", title: "Alt text" })] }),
     defineField({ name: "hidden", title: "Hide from the site", type: "boolean", initialValue: false }),
   ],
   orderings: [{ title: "Newest", name: "newest", by: [{ field: "postedAt", direction: "desc" }] }],
