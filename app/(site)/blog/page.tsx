@@ -4,7 +4,7 @@ import { CtaBand } from "@/components/CtaBand";
 import { Newsletter } from "@/components/Newsletter";
 import { getPosts } from "@/lib/content";
 
-export const revalidate = 3600;
+export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Journal",
   description: "Notes on LinkedIn, ghostwriting and finding your voice in public.",

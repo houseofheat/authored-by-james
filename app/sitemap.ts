@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { getPosts, getWork } from "@/lib/content";
 import { site } from "@/lib/site";
 
-export const revalidate = 3600;
+export const revalidate = 60;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [posts, work] = await Promise.all([getPosts(), getWork()]);

@@ -3,7 +3,7 @@ import { CtaBand } from "@/components/CtaBand";
 import { WorkFilter } from "@/components/WorkFilter";
 import { getWork } from "@/lib/content";
 
-export const revalidate = 3600;
+export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Past work",
   description: "Selected ghostwriting and LinkedIn content work for founders, executives and companies.",

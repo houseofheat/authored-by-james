@@ -6,7 +6,7 @@ import { PortableBody } from "@/components/PortableBody";
 import { getCaseStudy, getWork } from "@/lib/content";
 import { urlFor } from "@/sanity/image";
 
-export const revalidate = 3600;
+export const revalidate = 60;
 export const dynamicParams = true;
 
 export async function generateStaticParams() {

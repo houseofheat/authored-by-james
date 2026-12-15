@@ -10,7 +10,7 @@ Next.js 16 site for **Authored by James**: home page, past work, journal and con
    - API → CORS origins: add `https://authoredbyjames.com` and `http://localhost:3000`, both **with credentials**.
    - Copy the Project ID into `NEXT_PUBLIC_SANITY_PROJECT_ID`.
    - Invite James as an Editor.
-   - API → Webhooks → add `https://authoredbyjames.com/api/revalidate?secret=YOUR_SECRET` (trigger on create, update and delete). Without it, published changes take up to an hour to appear.
+   - API → Webhooks → add `https://authoredbyjames.com/api/revalidate?secret=YOUR_SECRET` (trigger on create, update and delete). Without it, published changes take about a minute to appear; with it, they're instant.
 4. **Resend** — At [resend.com](https://resend.com), add and verify the domain `authoredbyjames.com` (DNS records again). Then create an API key.
 5. **Lead sheet** — Create a Google Sheet, for example "Authored by James — Leads", ideally owned by James. Then:
    - In Google Cloud, create a project, enable the **Google Sheets API**, and create a **service account** with a JSON key.

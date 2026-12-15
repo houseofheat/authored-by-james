@@ -10,7 +10,7 @@ import { getLinkedInPosts, getPosts, getSettings, getWork } from "@/lib/content"
 import { sanityEnabled } from "@/sanity/env";
 import { urlFor } from "@/sanity/image";
 
-export const revalidate = 3600;
+export const revalidate = 60;
 
 export default async function Home() {
   const [settings, work, posts, liPosts] = await Promise.all([getSettings(), getWork({ featuredOnly: true, limit: 3 }), getPosts(3), getLinkedInPosts(3)]);

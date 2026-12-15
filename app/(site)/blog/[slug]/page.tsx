@@ -9,7 +9,7 @@ import { formatDate, getPost, getPosts, getSettings } from "@/lib/content";
 import { site } from "@/lib/site";
 import { urlFor } from "@/sanity/image";
 
-export const revalidate = 3600;
+export const revalidate = 60;
 export const dynamicParams = true;
 
 export async function generateStaticParams() {
