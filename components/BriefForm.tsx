@@ -29,6 +29,7 @@ export function BriefForm({ initialFor, where }: { initialFor?: string; where: s
   const [f, setF] = useState({
     name: "",
     email: "",
+    phone: "",
     linkedin: "",
     company: "",
     writingFor: initialFor === "company" ? "Our company page" : initialFor === "team" ? "My leadership team" : "Myself",
@@ -77,13 +78,17 @@ export function BriefForm({ initialFor, where }: { initialFor?: string; where: s
         Work email
         <input id={`${id}-email`} className="field" type="email" inputMode="email" autoComplete="email" value={f.email} onChange={(e) => set("email")(e.target.value)} required />
       </label>
-      <label htmlFor={`${id}-li`}>
-        <span>LinkedIn URL <span className="opt">(optional)</span></span>
-        <input id={`${id}-li`} className="field" type="url" inputMode="url" value={f.linkedin} onChange={(e) => set("linkedin")(e.target.value)} />
+      <label htmlFor={`${id}-phone`}>
+        <span>Phone <span className="opt">(optional)</span></span>
+        <input id={`${id}-phone`} className="field" type="tel" inputMode="tel" autoComplete="tel" value={f.phone} onChange={(e) => set("phone")(e.target.value)} />
       </label>
       <label htmlFor={`${id}-co`}>
         <span>Company <span className="opt">(optional)</span></span>
         <input id={`${id}-co`} className="field" type="text" autoComplete="organization" value={f.company} onChange={(e) => set("company")(e.target.value)} />
+      </label>
+      <label htmlFor={`${id}-li`} className="full">
+        <span>LinkedIn URL <span className="opt">(optional)</span></span>
+        <input id={`${id}-li`} className="field" type="url" inputMode="url" value={f.linkedin} onChange={(e) => set("linkedin")(e.target.value)} />
       </label>
       <ChipGroup legend="I’m writing for…" name="writingFor" options={FOR_OPTIONS} value={f.writingFor} onChange={set("writingFor")} />
       <ChipGroup legend="When would you like to start?" name="timeline" options={WHEN_OPTIONS} value={f.timeline} onChange={set("timeline")} />

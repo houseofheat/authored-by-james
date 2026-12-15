@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { Resend } from "resend";
 import { z } from "zod";
+import { appendLead, leadStoreEnabled, type LeadRow } from "@/lib/leadStore";
+import { newsletterProvider, subscribeBeehiiv } from "@/lib/newsletter";
 
 const text = (max: number) => z.string().trim().max(max).optional().default("");
 const email = z.string().trim().toLowerCase().email().max(200);
@@ -13,6 +15,7 @@ const Lead = z.discriminatedUnion("type", [
     type: z.literal("brief"),
     email,
     name: z.string().trim().min(1).max(120),
+    phone: z.string().trim().max(40).regex(/^[0-9+().\-\s]*$/).optional().default(""),
     linkedin: text(300),
     company: text(160),
     writingFor: text(60),
@@ -42,7 +45,7 @@ function notifyEmail(lead: Lead) {
   const rows: [string, string][] = [["Email", lead.email]];
   if (lead.type === "brief") {
     rows.unshift(["Name", lead.name]);
-    rows.push(["Company", lead.company], ["LinkedIn", lead.linkedin], ["Writing for", lead.writingFor], ["Timeline", lead.timeline], ["Success looks like", lead.message]);
+    rows.push(["Phone", lead.phone], ["Company", lead.company], ["LinkedIn", lead.linkedin], ["Writing for", lead.writingFor], ["Timeline", lead.timeline], ["Success looks like", lead.message]);
   }
   if (lead.type === "teardown") rows.push(["LinkedIn", lead.linkedin]);
   rows.push(["Submitted on", lead.page], ...Object.entries(lead.attribution).map(([k, v]) => [k.replace("utm_", "UTM ").replace("landing", "First page"), v] as [string, string]));
@@ -87,27 +90,67 @@ export async function POST(req: NextRequest) {
   // Bots: filled the hidden field, or submitted faster than a person can. Pretend it worked.
   if (lead.website || lead.elapsed < 2000) return NextResponse.json({ ok: true });
 
+  const a = lead.attribution;
+  const row: LeadRow = {
+    Received: new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC",
+    Type: LABEL[lead.type],
+    Email: lead.email,
+    "Submitted on": lead.page,
+    "First page": a.landing,
+    Referrer: a.referrer,
+    "UTM source": a.utm_source,
+    "UTM medium": a.utm_medium,
+    "UTM campaign": a.utm_campaign,
+    Status: "New",
+  };
+  if (lead.type === "brief") Object.assign(row, { Name: lead.name, Phone: lead.phone, LinkedIn: lead.linkedin, Company: lead.company, "Writing for": lead.writingFor, Timeline: lead.timeline, Message: lead.message });
+  if (lead.type === "teardown") row.LinkedIn = lead.linkedin;
+
+  // Newsletter: Beehiiv is subscribed here; Substack is handled in the browser (no API), so it's recorded as handed off.
+  if (lead.type === "newsletter") {
+    if (newsletterProvider === "beehiiv") {
+      try {
+        await subscribeBeehiiv(lead.email, a);
+        row.Newsletter = "Beehiiv: subscribed";
+      } catch (err) {
+        console.error("[lead] beehiiv failed", err);
+        row.Newsletter = "Beehiiv: FAILED — add manually";
+      }
+    } else {
+      row.Newsletter = "Sent to Substack to confirm";
+    }
+  }
+
+  // 1. Save the lead (source of truth). 2. Email James. Either succeeding counts as received.
+  let stored = false;
+  try {
+    stored = await appendLead(row);
+  } catch (err) {
+    console.error("[lead] sheet append failed", err);
+  }
+
+  let emailed = false;
   const key = process.env.RESEND_API_KEY;
   const to = process.env.LEAD_NOTIFY_EMAIL;
   const from = process.env.LEAD_FROM_EMAIL;
-  if (!key || !to || !from) {
-    console.warn("[lead] email not configured — lead logged only", { type: lead.type, email: lead.email });
-    return NextResponse.json({ ok: true, delivered: false });
+  if (key && to && from && lead.type !== "newsletter") {
+    const resend = new Resend(key);
+    const n = notifyEmail(lead);
+    const { error } = await resend.emails.send({ from, to: to.split(",").map((x) => x.trim()), replyTo: lead.email, subject: n.subject, text: n.text, html: n.html });
+    if (error) console.error("[lead] notify failed", error);
+    else emailed = true;
+
+    const c = process.env.SEND_CONFIRMATIONS === "true" ? confirmationEmail(lead) : null;
+    if (c) {
+      const r = await resend.emails.send({ from, to: lead.email, replyTo: to.split(",")[0].trim(), subject: c.subject, text: c.text });
+      if (r.error) console.error("[lead] confirmation failed", r.error);
+    }
   }
 
-  const resend = new Resend(key);
-  const n = notifyEmail(lead);
-  const { error } = await resend.emails.send({ from, to: to.split(",").map((s) => s.trim()), replyTo: lead.email, subject: n.subject, text: n.text, html: n.html });
-  if (error) {
-    console.error("[lead] notify failed", error);
+  const configured = leadStoreEnabled || Boolean(key && to && from);
+  if (configured && !stored && !emailed) {
     return NextResponse.json({ ok: false, error: "Couldn’t send just now — please try again in a moment." }, { status: 502 });
   }
-
-  const c = process.env.SEND_CONFIRMATIONS === "true" ? confirmationEmail(lead) : null;
-  if (c) {
-    const r = await resend.emails.send({ from, to: lead.email, replyTo: to.split(",")[0].trim(), subject: c.subject, text: c.text });
-    if (r.error) console.error("[lead] confirmation failed", r.error); // the lead itself is safe, so don't fail the request
-  }
-
-  return NextResponse.json({ ok: true, delivered: true });
+  if (!configured) console.warn("[lead] no sheet or email configured — lead logged only", { type: lead.type, email: lead.email });
+  return NextResponse.json({ ok: true, stored, emailed });
 }

@@ -12,22 +12,37 @@ Next.js 16 site for **Authored by James**: home page, past work, journal and con
    - Invite James as an Editor.
    - API → Webhooks → add `https://authoredbyjames.com/api/revalidate?secret=YOUR_SECRET` (trigger on create, update and delete). Without it, published changes take up to an hour to appear.
 4. **Resend** — At [resend.com](https://resend.com), add and verify the domain `authoredbyjames.com` (DNS records again). Then create an API key.
-5. **Environment variables** — Vercel → Settings → Environment Variables. Copy them from `.env.example`. You need at least: `NEXT_PUBLIC_SANITY_PROJECT_ID`, `RESEND_API_KEY`, `LEAD_NOTIFY_EMAIL`, `LEAD_FROM_EMAIL`, `SANITY_REVALIDATE_SECRET`, `NEXT_PUBLIC_SUBSTACK_URL`, `NEXT_PUBLIC_LINKEDIN_URL` and `NEXT_PUBLIC_BOOKING_URL`. Then redeploy.
-6. **Content** — Go to `https://authoredbyjames.com/studio` and fill in Site settings (portrait, availability note, client logos), then add past work and journal posts.
-7. **Analytics** — Vercel → Analytics → Enable. Form conversions appear under Events: `lead_teardown`, `lead_brief`, `lead_newsletter`, `newsletter_substack` and `cta_*`.
-8. **Privacy page** — `/privacy` is a draft. Add James's contact details and the legal entity, and have it reviewed.
+5. **Lead sheet** — Create a Google Sheet, for example "Authored by James — Leads", ideally owned by James. Then:
+   - In Google Cloud, create a project, enable the **Google Sheets API**, and create a **service account** with a JSON key.
+   - Share the sheet with the service account's email as **Editor**.
+   - Put the sheet ID, the service account email and the key's `private_key` into the env vars below.
+   - The header row is written automatically on the first lead. The Status column starts as "New" so James can track follow-ups.
+6. **Environment variables** — Vercel → Settings → Environment Variables. Copy them from `.env.example`. You need at least: `NEXT_PUBLIC_SANITY_PROJECT_ID`, `LEADS_SHEET_ID`, `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY`, `RESEND_API_KEY`, `LEAD_NOTIFY_EMAIL`, `LEAD_FROM_EMAIL`, `SANITY_REVALIDATE_SECRET`, `NEXT_PUBLIC_SUBSTACK_URL`, `NEXT_PUBLIC_LINKEDIN_URL` and `NEXT_PUBLIC_BOOKING_URL`. Then redeploy.
+7. **Content** — Go to `https://authoredbyjames.com/studio` and fill in Site settings (portrait, availability note, client logos), then add past work and journal posts.
+8. **Analytics** — Vercel → Analytics → Enable. Form conversions appear under Events: `lead_teardown`, `lead_brief`, `lead_newsletter`, `newsletter_substack` and `cta_*`.
+9. **Privacy page** — `/privacy` is a draft. Add James's contact details and the legal entity, and have it reviewed.
 
 Until a Sanity project ID is set, the site shows built-in sample content (in [square brackets]), so previews always build.
 
 ## How leads work
 
+Every form submission is **saved as a row in the lead sheet first**, then emailed to James. If either step works, the visitor sees success. If both fail, they're asked to try again.
+
 | Form | Where | What happens |
 | --- | --- | --- |
-| Free profile teardown | Home hero, blog, work, posts | Step 1 asks for the LinkedIn URL, step 2 for an email. James gets an alert, and the person gets a confirmation. |
-| Brief | Home, `/contact` | Name, email, LinkedIn, company, who it's for, timeline and goals. James gets an alert he can reply to directly. |
-| Newsletter | Home, blog, posts | Opens Substack's subscribe page in a new tab with the email pre-filled. Without a Substack URL, the sign-up is emailed to James instead. |
+| Free profile teardown | Home hero, blog, work, posts | Step 1 asks for the LinkedIn URL, step 2 for an email. Saved to the sheet; James gets an alert; the person gets a confirmation. |
+| Brief | Home, `/contact` | Name, email, optional phone, company, LinkedIn, who it's for, timeline and goals. Saved to the sheet; James gets an alert he can reply to directly. |
+| Newsletter | Home, blog, posts | Saved to the sheet, then handed to the newsletter provider (see below). No email alert. |
 
-Every alert includes the page the form was sent from, the visitor's first page, the referrer and any UTM tags. Spam protection is a hidden honeypot field, a minimum fill time and a per-IP rate limit.
+Each row also records the page the form was sent from, the visitor's first page, the referrer and any UTM tags. Spam protection is a hidden honeypot field, a minimum fill time and a per-IP rate limit. Cells starting with `=`, `+`, `-` or `@` are stored as plain text so nothing can run as a formula.
+
+**Changing where leads go:** storage lives in one file, `lib/leadStore.ts`, behind a single `appendLead(row)` function. To use a different destination later (HubSpot, Airtable, Postgres and so on), replace that function. The forms and the email alerts don't change.
+
+### Newsletter: Substack now, Beehiiv later
+
+- **Substack** (`NEXT_PUBLIC_NEWSLETTER_PROVIDER=substack`): Substack has no public API for adding subscribers. The form saves the email, then opens Substack's subscribe page in a new tab with the email pre-filled so the person confirms there.
+- **Beehiiv** (`NEXT_PUBLIC_NEWSLETTER_PROVIDER=beehiiv`, plus `BEEHIIV_PUBLICATION_ID` and `BEEHIIV_API_KEY`): the email is added through Beehiiv's API and the form confirms inline, with no new tab.
+- **To switch:** export subscribers from Substack (Settings → Subscribers → Export) and import them into Beehiiv. Then change the variable and redeploy. No code changes.
 
 ## Develop
 

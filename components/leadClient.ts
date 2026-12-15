@@ -28,9 +28,10 @@ function attribution(): Record<string, string> {
   }
 }
 
-export async function submitLead(type: LeadType, fields: Record<string, string>, startedAt: number, honeypot: string) {
+export async function submitLead(type: LeadType, fields: Record<string, string>, startedAt: number, honeypot: string, opts: { keepalive?: boolean } = {}) {
   const res = await fetch("/api/lead", {
     method: "POST",
+    keepalive: opts.keepalive,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ type, ...fields, page: window.location.pathname, attribution: attribution(), elapsed: Date.now() - startedAt, website: honeypot }),
   });
