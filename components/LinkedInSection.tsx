@@ -15,12 +15,18 @@ export function linkedInEmbedUrl(url: string) {
 function EmbedCard({ p }: { p: LinkedInPost }) {
   const src = linkedInEmbedUrl(p.url);
   if (!src) return null;
+  const img = urlFor(p.image)?.width(800).height(600).fit("crop").url();
   return (
     <a href={p.url} target="_blank" rel="noopener noreferrer" className="li-card li-embed" aria-label="Read this post on LinkedIn">
       <span className="li-embed-clip">
         <iframe src={src} title="LinkedIn post by James" loading="lazy" scrolling="no" tabIndex={-1} aria-hidden="true" />
         <span className="li-embed-fade" />
       </span>
+      {img && (
+        <span className="li-img li-embed-img">
+          <Image src={img} alt={p.image?.alt || ""} fill sizes="(min-width: 768px) 380px, 300px" />
+        </span>
+      )}
       <span className="li-foot">Read the full post on LinkedIn ↗</span>
     </a>
   );
